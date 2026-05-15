@@ -1,0 +1,39 @@
+{
+  "_comment": "Registration blob for ~/.claude/settings.json on Windows. The install.ps1 script merges these entries into your existing settings.json additively — it does not overwrite other hooks.",
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "shell": "powershell",
+          "command": "powershell -ExecutionPolicy Bypass -File \"$HOME/.claude/skills/auto-invoke/hooks/userpromptsubmit.ps1\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "shell": "powershell",
+          "command": "powershell -ExecutionPolicy Bypass -File \"$HOME/.claude/skills/auto-invoke/hooks/pretooluse.ps1\"",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "shell": "powershell",
+          "command": "powershell -ExecutionPolicy Bypass -File \"$HOME/.claude/skills/auto-invoke/hooks/stop.ps1\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}

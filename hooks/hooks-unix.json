@@ -1,0 +1,36 @@
+{
+  "_comment": "Registration blob for ~/.claude/settings.json on macOS/Linux. The install.sh script merges these entries into your existing settings.json additively — it does not overwrite other hooks.",
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "bash \"$HOME/.claude/skills/auto-invoke/hooks/userpromptsubmit.sh\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "bash \"$HOME/.claude/skills/auto-invoke/hooks/pretooluse.sh\"",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "bash \"$HOME/.claude/skills/auto-invoke/hooks/stop.sh\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}

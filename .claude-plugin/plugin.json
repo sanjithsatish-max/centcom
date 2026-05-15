@@ -1,0 +1,39 @@
+{
+  "name": "Central Command",
+  "handle": "centcom",
+  "version": "1.0.0",
+  "description": "Mechanical skill-routing infrastructure for Claude Code. Classifies every user prompt via UserPromptSubmit hooks, injects cooperative directives that force the right skills/agents, and logs every classification for audit. Replaces aspirational 'automatically invoke X when Y' CLAUDE.md rules with a hook-enforced forcing layer. Includes an adaptive setup flow that discovers your installed skills and proposes a customized routing config.",
+  "author": "Sanjith Satish",
+  "repository": "https://github.com/sanjithsatish-max/centcom",
+  "license": "MIT",
+  "components": {
+    "skills": [
+      "skills/auto-invoke/SKILL.md",
+      "skills/critical-thinking/SKILL.md"
+    ],
+    "hooks": {
+      "windows": "hooks/hooks-windows.json",
+      "unix": "hooks/hooks-unix.json"
+    }
+  },
+  "install": {
+    "windows": "pwsh scripts/install.ps1",
+    "unix": "bash scripts/install.sh"
+  },
+  "uninstall": {
+    "windows": "pwsh scripts/uninstall.ps1",
+    "unix": "bash scripts/uninstall.sh"
+  },
+  "tags": [
+    "auto-invoke",
+    "skill-routing",
+    "mechanical-enforcement",
+    "prompt-classifier",
+    "hooks",
+    "model-routing",
+    "pathfinder",
+    "scout-pattern",
+    "military-hierarchy",
+    "central-command"
+  ]
+}

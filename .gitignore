@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+skills/auto-invoke/log/*.jsonl
+.claude/
+*.egg-info/
+dist/
+build/

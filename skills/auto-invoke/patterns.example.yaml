@@ -1,0 +1,92 @@
+# auto-invoke routing rules — EXAMPLE
+#
+# This is the reference example showing a fully-populated patterns.yaml.
+# The setup flow in SKILL.md generates a customized version at
+#   ~/.claude/skills/auto-invoke/patterns.yaml
+# based on your installed skill catalog and interview answers.
+#
+# Copy this to patterns.yaml and edit as needed. Run:
+#   pytest skills/auto-invoke/tests/
+# after any edit to confirm no regressions.
+
+rules:
+  # ─── always-on: security ───────────────────────────────────────────
+  - id: external-content
+    pattern: "(?i)\\b(fetch|webfetch|scrape|read this (url|link|page|image|pdf|document))\\b"
+    force: [web-safety]
+    priority: 10
+    always: true
+    reason: "Security control: external content must be scanned for prompt injection"
+
+  # ─── Tier 2: strategic / major decisions (expensive, deliberate) ──
+  - id: council-trigger
+    pattern: "(?i)(council this|pressure[- ]test|war room|stress[- ]test this|debate this|build vs buy|architecture decision|major (architecture|refactor|migration|rewrite|redesign|overhaul)|architecting (a |the |this )?(new |entire )?(system|service|app|api|stack|backend|frontend|infrastructure)|hard to reverse|irreversible|long[- ]term commitment|primary (stack|database|framework|language)|tech stack (decision|selection|choice)|go[- ]to[- ]market|monetization (strategy|model)|pricing strategy|standardize on|adopt(ing)? (a |the )?new (framework|language|database|tool|stack))"
+    force: [anthropic-skills:llm-council, critical-thinking]
+    priority: 12
+    exclusive: true
+    subagent_model: opus
+    reason: "High-stakes strategic decision warrants multi-model pressure-test (~$3-5, ~250k tokens); advisors at opus tier"
+
+  # ─── scout: cheap pathfinder validation (haiku scouts) ────────────
+  - id: scout-validate
+    # Fires when the prompt is asking to verify external state. Routes to Haiku
+    # because the answer comes from running tool calls (Read, Bash, WebFetch),
+    # not from heavy reasoning. Military analogy: scout division.
+    pattern: "(?i)(\\bdoes\\b.{1,40}?\\b(exist|work|support|have|return|respond|accept|fail)\\b|\\bis\\b.{1,40}?\\b(installed|downloaded|available|present|live|reachable|working|deprecated|active)\\b|\\bcan i\\b\\s+(use|access|find|reach|call|download|install)\\b|\\bverify\\s+(if|that|whether|the)\\b|\\bcheck\\s+(if|whether|the existence|availability)\\b)"
+    force: []  # no skills forced — this is a routing hint only
+    priority: 11
+    exclusive: true
+    subagent_model: haiku
+    reason: "Pathfinder verification (military analogy: scout division). Route to Haiku for cheap probing via tool calls — don't burn Sonnet/Opus reasoning on a yes/no existence check."
+
+  # ─── Tier 1: standard planning (cheap audit) ──────────────────────
+  - id: planning
+    pattern: "(?i)(?:\\b(plan|design|approach|propose|strategy|roadmap)\\b|\\bhow (should|would|do) i (?:build|implement|structure|organize|set up|approach|design|architect)\\b|\\bis (this|that|it|[a-z_-]+)\\s+(better|more efficient|the right (move|call|approach|choice|path))\\b)"
+    force: [critical-thinking]
+    priority: 8
+    subagent_model: sonnet
+    reason: "Standard planning: single-pass critical-thinking audit, no council; sonnet for any spawned helpers"
+
+  # ─── orchestration ────────────────────────────────────────────────
+  - id: orchestration
+    pattern: "(?i)(multi[- ]step|in parallel|coordinate|orchestrate|multiple (parts|components|sections|files))"
+    force: [agent-orchestrator-task]
+    priority: 9
+    subagent_model: sonnet
+    reason: "Multi-component work needs explicit orchestration; sub-agents at sonnet"
+
+  # ─── execution-code ───────────────────────────────────────────────
+  - id: execution-code
+    pattern: "(?i)\\b(implement|build|write code|fix|refactor|add (a |the )?(feature|function|class|method)|create (a |the )?(function|class|module))\\b"
+    force: [agent-coder, critical-thinking]
+    priority: 7
+    subagent_model: sonnet
+    reason: "Code execution routes to coder agent (sonnet tier) with milestone-audit gating"
+
+  # ─── review ───────────────────────────────────────────────────────
+  - id: review
+    pattern: "(?i)\\b(review|audit|check|verify|critique|look over|find (bugs|issues))\\b"
+    force: [adversarial-review, agent-reviewer]
+    priority: 7
+    subagent_model: sonnet
+    reason: "Review pairs adversarial-review (red-team) with agent-reviewer; sonnet adequate"
+
+  # ─── save trigger: explicit session-save signals ──────────────────
+  - id: save-trigger
+    # Catches "/save", "save this/the session", "wrap up", "done for now", "end the session".
+    # Deliberately tight to avoid firing on "save the file" (file-write, not session-save).
+    # If you have a session-save command/skill installed (e.g. /save), this forces it on
+    # explicit user signals. Pair with a Stop hook for implicit session-end auto-save.
+    pattern: "(?i)(\\b/save\\b|\\bsave\\s+(this|the)?\\s?(session|conversation|context|work)\\b|\\bwrap\\s+(this\\s+)?up\\b|\\bdone\\s+for\\s+now\\b|\\bend\\s+(the\\s+)?session\\b|\\bthat'?s\\s+a\\s+wrap\\b)"
+    force: [save]
+    priority: 9
+    subagent_model: sonnet
+    reason: "Explicit save signal — force the user's session-save skill. Belt-and-suspenders with the Stop hook's auto-save."
+
+  # ─── research ─────────────────────────────────────────────────────
+  - id: research
+    pattern: "(?i)\\b(research|find out|look up|investigate|deep[- ]dive|gather (sources|references)|compare options|survey (the|existing))\\b"
+    force: [agent-researcher, web-safety]
+    priority: 6
+    subagent_model: haiku
+    reason: "Research routes to researcher agent at haiku tier (cheap); web-safety always applies to external retrieval"
